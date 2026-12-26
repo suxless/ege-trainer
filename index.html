@@ -15,6 +15,14 @@ html,body{background:#fff;padding:0}
 .blank{width:220px}.sheet .fig{max-height:220px}}
 .vtopics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
 .vtopics label{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.vsec{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px}
+.vsec summary{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;list-style:none;font-weight:600}
+.vsec summary::-webkit-details-marker{display:none}
+.vsec summary::before{content:"▸";color:var(--accent);font-size:20px;transition:transform .2s}
+.vsec[open] summary::before{transform:rotate(90deg)}
+.vsec summary span{flex:1}
+.vsec small{color:var(--muted);font-weight:400;white-space:nowrap}
+.vsec .vtopics{padding:0 10px 10px}
 </style></head><body>
 <style>
 /* Layout: grid-paper desk. Home is a field of 12 numbered tiles (one per exam task); a task opens as a single worksheet column with a figure, the answer written in a bordered blank like the exam form, and an explanation drawer. */
@@ -1694,11 +1702,12 @@ list.forEach((t,i)=>t.push(ALT[i]));
 return list.map(([cls,name,...gens],id)=>({id,cls,name,gens}));
 })();
 
-const B={sel:new Set(),n:10,ts:[],k:0,items:null,done:false,msg:''};
+const B={sel:new Set(),n:10,open:new Set(),ts:[],k:0,items:null,done:false,msg:''};
+function vbCount(c){const a=VG.filter(t=>t.cls===c);return a.filter(t=>B.sel.has(t.id)).length+' из '+a.length;}
 function builder(){
   if(!B.items){
     const SEC=['Алгебра и вычисления','Функции и графики','Тригонометрия','Показательные и логарифмы','Начала анализа','Планиметрия','Стереометрия','Векторы и координаты','Вероятность и статистика','Углублённые темы части 2'];
-    const group=c=>`<div class="sec"><h2>${c}. ${SEC[c-1]}</h2></div><div class="vtopics">${VG.filter(t=>t.cls===c).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${B.sel.has(t.id)?'checked':''}> ${t.name}</label>`).join('')}</div>`;
+    const group=c=>`<details class="vsec" data-s="${c}" ${B.open.has(c)?'open':''}><summary><span>${c}. ${SEC[c-1]}</span><small>${vbCount(c)}</small></summary><div class="vtopics">${VG.filter(t=>t.cls===c).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${B.sel.has(t.id)?'checked':''}> ${t.name}</label>`).join('')}</div></details>`;
     app.innerHTML=`${tabs('builder')}<header><div class="tag">Темы 7–11 классов</div><h1>Составить вариант</h1><p class="lead">Отметьте темы и число задач. Числа каждый раз новые.</p></header>${[1,2,3,4,5,6,7,8,9,10].map(group).join('')}
     <div class="ansrow"><button class="btn ghost" data-act="vball">Выбрать все</button><label>Задач: <select id="vbn">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===B.n?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn" data-act="vbgo">Составить</button></div>${B.msg?`<div class="fb warn">${B.msg}</div>`:''}`;
     return;
@@ -1712,8 +1721,9 @@ function builder(){
   ${B.done?`<div class="fb ${c.ok?'ok':'bad'}">${c.ok?'Верно':(c.val.trim()?'Неверно':'Нет ответа')+'. Правильный ответ: '+N(c.a)}</div><div class="sol">${c.sol}</div>`:''}</article>`).join('')}
   ${B.done?`<div class="fb ok">Результат: ${ok} из ${B.items.length}</div><button class="btn" data-act="vbnew">Составить ещё один вариант</button>`:'<button class="btn" data-act="vbcheck">Проверить ответы</button>'}`;
 }
+app.addEventListener('toggle',e=>{const c=+e.target.dataset.s;if(c)e.target.open?B.open.add(c):B.open.delete(c);},true);
 app.addEventListener('input',e=>{const i=e.target.dataset.i;if(S.view==='builder'&&i!==undefined)B.items[i].val=e.target.value;});
-app.addEventListener('change',e=>{const d=e.target.dataset;if(d.t!==undefined)e.target.checked?B.sel.add(+d.t):B.sel.delete(+d.t);if(e.target.id==='vbn')B.n=+e.target.value;});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(d.t!==undefined)e.target.checked?B.sel.add(+d.t):B.sel.delete(+d.t);if(d.t!==undefined){const x=e.target.closest('.vsec');x.querySelector('small').textContent=vbCount(+x.dataset.s);}if(e.target.id==='vbn')B.n=+e.target.value;});
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-act^="vb"]');if(!b)return;const a=b.dataset.act;
   if(a==='vball'){VG.forEach(t=>B.sel.add(t.id));}

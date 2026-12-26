@@ -1,4 +1,21 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Тренажёр ЕГЭ по профильной математике"><title>Тренажёр ЕГЭ по профилю</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600&display=swap"><style>:root{color-scheme:light}body{margin:0}</style></head><body>
+<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Тренажёр ЕГЭ по профильной математике"><title>Тренажёр ЕГЭ по профилю</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Unbounded:wght@600&display=swap"><style>:root{color-scheme:light}body{margin:0}
+/* Анимированный фон */
+:root[data-theme="dark"]{--bg:#000000}
+html{background:#000}
+body{background:transparent;background-image:none}
+#bg{position:fixed;inset:0;z-index:0;background:#000;pointer-events:none}
+#bg canvas{display:block;width:100%;height:100%;opacity:.6}
+.wrap{position:relative;z-index:1}
+.wrap>header,.summary,.sec,.foot,.topbar{text-shadow:0 0 4px #000,0 0 10px #000}
+@media print{
+#bg,.tabs,.topbar,.ansrow,.wrap>.btn,.fb,.sol{display:none!important}
+:root,:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--soft:#fff;--ink:#000;--muted:#333;--line:#bbb;--accent:#000;color-scheme:light}
+html,body{background:#fff;padding:0}
+.wrap{display:block}.sheet{break-inside:avoid;margin-bottom:12px;gap:8px;padding:12px}
+.blank{width:220px}.sheet .fig{max-height:220px}}
+.vtopics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.vtopics label{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+</style></head><body>
 <style>
 /* Layout: grid-paper desk. Home is a field of 12 numbered tiles (one per exam task); a task opens as a single worksheet column with a figure, the answer written in a bordered blank like the exam form, and an explanation drawer. */
 :root{
@@ -219,6 +236,7 @@ h1{font-family:var(--font-display);font-weight:600;font-size:clamp(28px,6.5vw,46
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<div id="bg" aria-hidden="true"><canvas></canvas></div>
 <div class="wrap" id="app"></div>
 
 <script id="gens">
@@ -1383,6 +1401,7 @@ function saveRun(){
 function tabs(active){
   return `<div class="tabs" role="tablist" aria-label="Разделы">
     <button class="tab" role="tab" data-act="tab" data-tab="trainer" aria-selected="${active==='trainer'?'true':'false'}">Тренажёр</button>
+    <button class="tab" role="tab" data-act="tab" data-tab="builder" aria-selected="${active==='builder'?'true':'false'}">Составить вариант</button>
     <button class="tab" role="tab" data-act="tab" data-tab="progress" aria-selected="${active==='progress'?'true':'false'}">Прогресс</button>
   </div>`;
 }
@@ -1469,7 +1488,7 @@ function progress(){
   ${fullBlock(runs)}`;
 }
 
-function render(){({home,practice,variant,result,progress})[S.view]();}
+function render(){({home,practice,variant,result,progress,builder})[S.view]();}
 function go(s){S=s;render();window.scrollTo(0,0);}
 
 function check(){
@@ -1502,7 +1521,7 @@ app.addEventListener('click',e=>{
   else if(a==='topic'){const n=+b.dataset.n;go({view:'practice',n,ok:0,tot:0,pts:0,ptsMax:0,cur:make(n),done:false,res:null,msg:'',expOpen:false,solOpen:false,rev:0,sc:null});}
   else if(a==='variant'){const kind=b.dataset.kind||'full';const list=T.filter(t=>kind==='p1'?!t.p2:kind==='p2'?t.p2:true);
     go({view:'variant',kind,i:0,items:list.map(t=>make(t.n)),ans:[],scs:list.map(()=>null),expOpen:false,rev:0});}
-  else if(a==='tab'){resetArmed=false;go({view:b.dataset.tab==='progress'?'progress':'home'});}
+  else if(a==='tab'){resetArmed=false;go({view:b.dataset.tab==='trainer'?'home':b.dataset.tab});}
   else if(a==='check')check();
   else if(a==='next')nextQ();
   else if(a==='vnext')vnext();
@@ -1525,6 +1544,294 @@ app.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.view==='practice'&&S.done&&document.activeElement===document.body){nextQ();}});
 
 render();
+/* ---------- Раздел «Составить вариант»: темы 10–11 классов ---------- */
+const VG=(()=>{
+const S_=(k)=>'<sup>'+k+'</sup>';
+const fig=(inner,h=190)=>SV(300,h,inner);
+function tri(a,b,la,lb,lc){const k=Math.min(200/b,130/a),x=50,y=160,B=[x+b*k,y],C=[x,y-a*k];
+  return fig(PG([[x,y],B,C])+RA(x,y,1,0,0,-1)+TX(x-8,y-a*k/2,la,'end')+TX(x+b*k/2,y+18,lb)+TX(x+b*k/2+12,y-a*k/2-6,lc,'start','ta'));}
+function graph(f,extra,x0,x1,y0,y1){const X=x=>20+(x-x0)/(x1-x0)*260,Y=y=>180-(y-y0)/(y1-y0)*160;
+  let d='';for(let i=0;i<=60;i++){const x=x0+(x1-x0)*i/60;d+=(i?'L':'M')+f1(X(x))+' '+f1(Y(f(x)));}
+  return fig((extra?extra(X,Y):'')+AR(10,Y(0),292,Y(0),'sk')+AR(X(0),188,X(0),8,'sk')+PH(d,'sa')+TX(290,Y(0)-7,'x')+TX(X(0)+10,16,'y'));}
+const TRIP=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]];
+const list=[
+[10,'Значения тригонометрических функций',()=>{const [a,b,c]=pick([[3,4,5],[7,24,25],[9,12,15]]),k=ri(2,6)*c;
+  return{q:`Найдите ${k}·cos α, если sin α = ${fr(a,c)} и α — острый угол.`,a:k*b/c,sol:`cos α = √(1 − sin²α) = ${fr(b,c)}, значит ${k}·${fr(b,c)} = ${N(k*b/c)}.`};}],
+[10,'Тригонометрические уравнения',()=>{const [f,v,a,all]=pick([['sin x','½',30,'30° и 150°'],['cos x','½',60,'±60° + 360°n'],['tg x','1',45,'45° + 180°n'],['sin x','1',90,'90° + 360°n']]),m=pick([1,3,5].filter(m=>a%m===0));
+  return{q:`Найдите наименьший положительный корень уравнения ${f.replace('x',m>1?m+'x':'x')} = ${v}. Ответ дайте в градусах.`,a:a/m,sol:`${m>1?m+'x':'x'}: ${all}. Наименьший положительный x = ${a/m}°.`};}],
+[10,'Степени и корни',()=>{const b=pick([2,3,5]),m=ri(4,9),n=ri(2,5),k=ri(1,3),p=m+n-(m+n-k);
+  return{q:`Вычислите: ${b}${S_(m)} · ${b}${S_(n)} : ${b}${S_(m+n-k)}.`,a:b**p,sol:`Показатели: ${m} + ${n} − ${m+n-k} = ${k}. Получаем ${b}${S_(k)} = ${b**p}.`};}],
+[10,'Показательные уравнения',()=>{const b=pick([2,3,5]),x=ri(-3,6),k=ri(1,4);
+  return{q:`Решите уравнение ${b}${S_('x'+sg(k))} = ${x+k<0?fr(1,b**-(x+k)):b**(x+k)}.`,a:x,sol:`x${sg(k)} = ${N(x+k)}, откуда x = ${N(x)}.`};}],
+[10,'Логарифмы',()=>{const b=pick([2,3,5]),k=ri(2,4),c=ri(1,9);
+  return{q:`Решите уравнение ${lg(b)}(x${sg(c)}) = ${k}.`,a:b**k-c,sol:`x + ${c} = ${b}${S_(k)} = ${b**k}, x = ${N(b**k-c)}.`};}],
+[10,'Прямоугольный треугольник',()=>{const [a,b,c]=pick(TRIP);return{q:'Найдите гипотенузу треугольника на рисунке.',a:c,fig:tri(a,b,a,b,'?'),sol:`√(${a}² + ${b}²) = ${c}.`};}],
+[10,'Теорема косинусов',()=>{const [a,b,c]=pick([[3,8,7],[5,8,7],[7,15,13],[8,15,13]]),k=ri(1,3),A=a*k,B=b*k,x=40,u=190/B;
+  const P=[x+A*u/2,160-A*u*.866];return{q:'Две стороны треугольника и угол между ними (60°) даны на рисунке. Найдите третью сторону.',a:c*k,
+  fig:fig(PG([[x,160],[x+B*u,160],P])+TX(x+B*u/2,178,B)+TX((x+P[0])/2-8,(160+P[1])/2,A,'end')+TX(x+30,151,'60°')+TX((x+B*u+P[0])/2+10,(160+P[1])/2,'?','start','ta')),
+  sol:`c² = ${A}² + ${B}² − ${A}·${B} = ${(c*k)**2}, c = ${c*k}.`};}],
+[10,'Векторы',()=>{const a=[ri(1,4),ri(1,4)],b=[ri(1,4),-ri(1,3)],O=[50,100],s=30,end=v=>[O[0]+v[0]*s,O[1]-v[1]*s],A=end(a),B=end(b);let g='';
+  for(let x=20;x<=260;x+=30)g+=L(x,0,x,200,'fdim');for(let y=10;y<200;y+=30)g+=L(10,y,280,y,'fdim');
+  return{q:'Найдите скалярное произведение векторов a и b, изображённых на клетчатой бумаге (сторона клетки равна 1).',a:a[0]*b[0]+a[1]*b[1],
+  fig:fig(g+AR(...O,...A)+AR(...O,...B)+TX(A[0]+10,A[1],'a','start','ta')+TX(B[0]+10,B[1],'b','start','ta'),220),sol:`a(${a[0]}; ${a[1]}), b(${b[0]}; ${N(b[1])}). a·b = ${N(a[0]*b[0]+a[1]*b[1])}.`};}],
+[10,'Вероятность',()=>{const t=pick([20,25,40,50]),g=ri(3,t-3);return{q:`В коробке ${t} деталей, из них ${g} бракованных. Наугад берут одну. Найдите вероятность, что она исправна.`,a:(t-g)/t,sol:`(${t} − ${g}) / ${t} = ${N((t-g)/t)}.`};}],
+[10,'Параллелепипед',()=>{const [a,b,c,d]=pick([[1,2,2,3],[2,3,6,7],[4,4,7,9],[2,6,9,11],[3,4,12,13]]);
+  const f=[[60,70],[200,70],[200,170],[60,170]],bk=f.map(p=>[p[0]+45,p[1]-35]);
+  return{q:`Рёбра прямоугольного параллелепипеда равны ${a}, ${b} и ${c}. Найдите его диагональ.`,a:d,fig:fig(PG(f)+PG(bk)+f.map((p,i)=>L(...p,...bk[i])).join('')+L(60,170,245,35,'sa')),sol:`d² = ${a}² + ${b}² + ${c}² = ${d*d}, d = ${d}.`};}],
+[11,'Производная',()=>{const a=ri(1,4),b=ri(-6,6),c=ri(-5,5),x=ri(-3,3);return{q:`Найдите f′(${N(x)}), если f(x) = ${poly([[a,'x³'],[b,'x'],[c,'']])}.`,a:3*a*x*x+b,sol:`f′(x) = ${poly([[3*a,'x²'],[b,'']])}, f′(${N(x)}) = ${N(3*a*x*x+b)}.`};}],
+[11,'Касательная к графику',()=>{const k=pick([-2,-1,1,2]),f=x=>x*x/2,x=k,t=v=>k*v-k*k/2;
+  return{q:'На рисунке график функции f и касательная к нему в отмеченной точке. Найдите значение производной в этой точке. Одна клетка равна 1.',a:k,
+  fig:graph(f,(X,Y)=>{let g='';for(let i=-4;i<=4;i++)g+=L(X(i),Y(-3),X(i),Y(5),'fdim');for(let j=-3;j<=5;j++)g+=L(X(-4),Y(j),X(4),Y(j),'fdim');const lo=Math.min(...[(-3-t(0))/k,(5-t(0))/k]),hi=Math.max(...[(-3-t(0))/k,(5-t(0))/k]);return g+L(X(Math.max(-4,lo)),Y(t(Math.max(-4,lo))),X(Math.min(4,hi)),Y(t(Math.min(4,hi))),'sk')+DTt(X(x),Y(f(x)));},-4,4,-3,5),
+  sol:`f′ равна угловому коэффициенту касательной: ${N(k)}.`};}],
+[11,'Точки экстремума',()=>{const p=ri(1,5);return{q:`Найдите точку минимума функции y = x³ − ${3*p*p}x${sg(ri(1,9))}.`,a:p,sol:`y′ = 3x² − ${3*p*p} = 0, x = ±${p}. Производная меняет знак с минуса на плюс при x = ${p}.`};}],
+[11,'Интеграл и площадь',()=>{const b=pick([3,6]),f=x=>x*x;return{q:`Найдите площадь закрашенной фигуры под графиком y = x² от 0 до ${b}.`,a:b**3/3,
+  fig:graph(f,(X,Y)=>{const p=[[X(0),Y(0)]];for(let i=0;i<=20;i++){const x=b*i/20;p.push([X(x),Y(f(x))]);}p.push([X(b),Y(0)]);return PG(p,'fac')+TX(X(b),Y(0)+16,b);},-1,b+1,-b,(b+1)**2),sol:`S = x³/3 от 0 до ${b} = ${b**3/3}.`};}],
+[11,'Цилиндр и конус',()=>{const r=ri(2,6),h=3*ri(1,4),cone=Math.random()<.5,v=cone?r*r*h/3:r*r*h;
+  return{q:`Радиус основания ${cone?'конуса':'цилиндра'} равен ${r}, высота ${h}. Найдите объём, делённый на π.`,a:v,
+  fig:fig(EL(150,155,70,20)+(cone?L(80,155,150,30)+L(220,155,150,30):EL(150,45,70,20)+L(80,45,80,155)+L(220,45,220,155))+L(150,155,220,155,'sa')+TX(185,150,r,'middle','ta')+L(150,155,150,cone?30:45,'sa')+TX(140,105,h,'end','ta')),
+  sol:`V/π = ${cone?'⅓·':''}${r}²·${h} = ${v}.`};}],
+[11,'Шар и сфера',()=>{const r=ri(2,9);return{q:`Радиус шара равен ${r}. Найдите площадь его поверхности, делённую на π.`,a:4*r*r,fig:fig(CI(150,100,75)+EL(150,100,75,22)+L(150,100,225,100,'sa')+DTt(150,100)+TX(188,94,r,'middle','ta')),sol:`S = 4πR², S/π = 4·${r}² = ${4*r*r}.`};}]
+];
+const Q=(q,a,sol,fg)=>({q,a,sol,fig:fg});
+const add=(s,n,g)=>list.push([s,n,g]);
+[3,3,1,4,4,6,6,8,9,7,5,5,5,5,7,7].forEach((s,i)=>list[i][0]=s);
+const grid=(f,x0,y0)=>graph(f,(X,Y)=>{let g='';for(let i=-5;i<=5;i++)g+=L(X(i),Y(-6),X(i),Y(8),'fdim');for(let j=-6;j<=8;j++)g+=L(X(-5),Y(j),X(5),Y(j),'fdim');return g+DTt(X(x0),Y(y0));},-5,5,-6,8);
+add(1,'Проценты',()=>{const p=pick([10,20,25,30,40]),c=ri(4,30)*100;return Q(`Товар стоил ${c} рублей. Цену снизили на ${p}%. Сколько рублей он стоит теперь?`,c*(100-p)/100,`${c}·${N((100-p)/100)} = ${N(c*(100-p)/100)}.`);});
+add(1,'Квадратные уравнения',()=>{const a=ri(-8,3),b=a+ri(1,7);return Q(`Решите уравнение ${poly([[1,'x²'],[-(a+b),'x'],[a*b,'']])} = 0. В ответ запишите больший корень.`,b,`По теореме Виета корни ${N(a)} и ${N(b)}.`);});
+add(1,'Иррациональные уравнения',()=>{const r=ri(2,9),c=ri(-9,9);return Q(`Решите уравнение √(${xs(c)}) = ${r}.`,r*r-c,`Возводим в квадрат: ${xs(c)} = ${r*r}, x = ${N(r*r-c)}.`);});
+add(1,'Неравенства, метод интервалов',()=>{const a=ri(-7,0),b=a+ri(3,9);return Q(`Сколько целых решений имеет неравенство ${fr(xs(-a),xs(-b))} ≤ 0?`,b-a,`Решение: [${N(a)}; ${N(b)}). Целых чисел ${b-a}.`);});
+add(1,'Системы уравнений',()=>{const x=ri(-5,9),y=ri(-5,9);return Q(`Дана система: x + y = ${N(x+y)}, x − y = ${N(x-y)}. Найдите x·y.`,x*y,`x = ${N(x)}, y = ${N(y)}.`);});
+add(1,'Прогрессии',()=>{const a=ri(1,9),d=ri(2,6),n=ri(8,15);return Q(`В арифметической прогрессии a₁ = ${a}, d = ${d}. Найдите сумму первых ${n} членов.`,(2*a+d*(n-1))*n/2,`S = (2a₁ + d(n − 1))·n / 2.`);});
+add(1,'Движение по воде',()=>{const v=ri(10,20),u=ri(2,4),t=ri(2,5),s=(v*v-u*u)*t;return Q(`Катер прошёл ${s} км по течению и вернулся обратно. Скорость течения ${u} км/ч, собственная ${v} км/ч. Сколько часов занял весь путь?`,2*v*t,`${s}/${v+u} + ${s}/${v-u} = ${t*(v-u)} + ${t*(v+u)} = ${2*v*t}.`);});
+add(1,'Средняя скорость',()=>{const [a,b,v]=pick([[60,40,48],[90,60,72],[120,80,96],[100,150,120]]);return Q(`Первую половину пути машина ехала со скоростью ${a} км/ч, вторую — ${b} км/ч. Найдите среднюю скорость.`,v,`v = 2·${a}·${b}/(${a}+${b}) = ${v}.`);});
+add(1,'Совместная работа',()=>{const [a,b,t]=pick([[3,6,2],[10,15,6],[12,24,8],[20,30,12]]);return Q(`Один мастер выполнит заказ за ${a} ч, другой — за ${b} ч. За сколько часов они выполнят его вместе?`,t,`1 : (1/${a} + 1/${b}) = ${t}.`);});
+add(1,'Смеси и сплавы',()=>{const a=ri(1,4)*10,b=a+pick([10,20,30]);return Q(`Смешали равные массы растворов с концентрацией ${a}% и ${b}%. Найдите концентрацию смеси в процентах.`,(a+b)/2,`При равных массах это среднее: ${(a+b)/2}%.`);});
+add(1,'Прикладные задачи',()=>{const t=ri(2,6),v=5*t+ri(1,9);return Q(`Высота мяча h(t) = ${v+5*t}t − 5t² (м). Через сколько секунд он упадёт на землю, если брошен с земли? Ответ округлять не нужно.`,(v+5*t)/5,`h = 0 при t = ${v+5*t}/5.`);});
+add(2,'Линейная функция по графику',()=>{const k=pick([-2,-1,1,2]),b=ri(-2,3),f=x=>k*x+b;return Q('На рисунке график f(x) = kx + b, клетка равна 1. Найдите f(10).',f(10),`k = ${N(k)}, b = ${N(b)}.`,grid(f,0,b));});
+add(2,'Парабола и преобразования',()=>{const m=ri(-2,2),c=ri(-4,0),f=x=>(x-m)**2+c;return Q('На рисунке график y = (x − m)² + c, отмечена вершина, клетка равна 1. Найдите значение функции при x = 7.',f(7),`m = ${N(m)}, c = ${N(c)}.`,grid(x=>Math.min(f(x),8),m,c));});
+add(2,'График с модулем',()=>{const m=ri(-2,2),c=ri(-4,1),f=x=>Math.abs(x-m)+c;return Q('На рисунке график y = |x − a| + b, клетка равна 1. Найдите a + b.',m+c,`Вершина угла (${N(m)}; ${N(c)}).`,grid(f,m,c));});
+add(3,'Формулы двойного угла',()=>{const [a,b,c]=pick([[3,4,5],[7,24,25]]);return Q(`sin α = ${fr(a,c)}, угол α острый. Найдите ${c*c}·sin 2α.`,2*a*b,`sin 2α = 2 sin α cos α, cos α = ${fr(b,c)}.`);});
+add(3,'Отбор корней',()=>{const n=ri(2,6);return Q(`Сколько корней уравнения sin x = 0 лежит на отрезке [0; ${n}π]?`,n+1,`x = πk, k от 0 до ${n}.`);});
+add(4,'Свойства логарифмов',()=>{const [b,m,k]=pick([[6,4,2],[10,4,2],[12,3,2],[15,9,3]]);const p=b**2/m;return Q(`Вычислите: ${lg(b)}${N(p)} + ${lg(b)}${m}.`,2,`${lg(b)}(${N(p)}·${m}) = ${lg(b)}${b*b} = 2.`);});
+add(4,'Неравенства (показательные и логарифмические)',()=>{const b=pick([2,3]),k=ri(2,4),c=ri(1,5);return Q(`Найдите наибольшее целое решение неравенства ${lg(b)}(x − ${c}) < ${k}.`,b**k+c-1,`0 < x − ${c} < ${b**k}, то есть x < ${b**k+c}.`);});
+add(5,'Наибольшее значение на отрезке',()=>{const p=ri(1,4),c=ri(-5,9);return Q(`Найдите наибольшее значение y = −x² + ${2*p}x${sg(c)} на отрезке [0; ${p+3}].`,p*p+c,`Вершина x = ${p} лежит на отрезке.`);});
+add(6,'Вписанный угол',()=>{const a=ri(25,75),P=t=>[150+80*Math.cos(t),100-80*Math.sin(t)],h=a*Math.PI/180,A=P(-Math.PI/2-h),C=P(-Math.PI/2+h),Bp=P(Math.PI/2),O=[150,100];return Q(`Центральный угол AOC равен ${2*a}°. Найдите вписанный угол ABC.`,a,`Вписанный угол равен половине центрального.`,fig(CI(150,100,80)+L(...Bp,...A)+L(...Bp,...C)+L(...O,...A,'sa')+L(...O,...C,'sa')+DTt(...O)+TX(A[0]-8,A[1]+10,'A')+TX(C[0]+8,C[1]+10,'C')+TX(150,14,'B')+TX(150,92,'O')));});
+add(6,'Трапеция',()=>{const a=ri(3,7),b=a+2*ri(1,5),h=ri(3,8);return Q(`Основания трапеции ${a} и ${b}, высота ${h}. Найдите площадь.`,(a+b)*h/2,`S = (${a} + ${b})/2 · ${h}.`,fig(PG([[40,160],[260,160],[200,50],[100,50]])+L(100,50,100,160,'sa')+TX(150,42,a)+TX(150,178,b)+TX(108,110,h,'start','ta')));});
+add(6,'Площади: формула Герона',()=>{const [a,b,c,s]=pick([[13,14,15,84],[5,5,6,12],[10,17,21,84],[9,10,17,36]]);return Q(`Стороны треугольника ${a}, ${b} и ${c}. Найдите площадь.`,s,`p = ${(a+b+c)/2}, S = √(p(p−a)(p−b)(p−c)) = ${s}.`);});
+add(6,'Подобие фигур',()=>{const k=ri(2,5),s=ri(3,12);return Q(`Треугольники подобны с коэффициентом ${k}. Площадь меньшего ${s}. Найдите площадь большего.`,s*k*k,`Площади относятся как k²: ${s}·${k*k}.`);});
+add(7,'Пирамида',()=>{const a=ri(3,9),h=3*ri(1,4);return Q(`Сторона основания правильной четырёхугольной пирамиды ${a}, высота ${h}. Найдите объём.`,a*a*h/3,`V = ⅓·${a}²·${h}.`,fig(PG([[60,160],[190,160],[240,120],[110,120]])+[[60,160],[190,160],[240,120],[110,120]].map(p=>L(...p,150,25)).join('')+L(150,25,150,140,'sa')+TX(125,178,a)+TX(158,90,h,'start','ta')));});
+add(7,'Объёмы подобных тел',()=>{const k=ri(2,4),v=ri(2,10);return Q(`Все рёбра многогранника с объёмом ${v} увеличили в ${k} раза. Найдите новый объём.`,v*k**3,`V растёт в k³ раз.`);});
+add(7,'Углы в пространстве',()=>{const c=pick([1,2,3,4,6,7]);return Q(`В прямоугольном параллелепипеде рёбра основания 3 и 4, боковое ребро ${c}. Найдите тангенс угла между диагональю и основанием.`,c/5,`Диагональ основания 5, tg = ${c}/5.`);});
+add(8,'Расстояние в пространстве',()=>{const [x,y,z,d]=pick([[1,2,2,3],[2,3,6,7],[1,4,8,9]]),k=ri(1,3);return Q(`Найдите расстояние между точками A(1; 1; 1) и B(${1+x*k}; ${1+y*k}; ${1+z*k}).`,d*k,`√(${x*k}² + ${y*k}² + ${z*k}²) = ${d*k}.`);});
+add(8,'Расстояние до плоскости',()=>{const d=ri(1,8),x=ri(1,4);return Q(`Найдите расстояние от точки (${x}; 0; 0) до плоскости x + 2y + 2z + ${3*d-x} = 0.`,d,`|${x} + ${3*d-x}| / √(1 + 4 + 4) = ${d}.`);});
+add(9,'Независимые события',()=>{const p=ri(5,9)/10,q=ri(5,9)/10;return Q(`Два стрелка попадают с вероятностями ${N(p)} и ${N(q)}. Найдите вероятность, что попадёт хотя бы один.`,1-(1-p)*(1-q),`1 − ${N(1-p)}·${N(1-q)}.`);});
+add(9,'Формула полной вероятности',()=>{const s=ri(3,7)/10,a=ri(1,9)/100,b=ri(1,9)/100;return Q(`Первый завод даёт долю ${N(s)} деталей, брак ${N(a)}. Второй — остальные, брак ${N(b)}. Найдите вероятность брака.`,s*a+(1-s)*b,`${N(s)}·${N(a)} + ${N(1-s)}·${N(b)}.`);});
+add(9,'Формула Бернулли',()=>{const n=ri(3,5),k=ri(1,2),C=k===1?n:n*(n-1)/2;return Q(`Монету бросают. Число бросков: ${n}. Найдите вероятность, что орёл выпадет ровно ${k} раз(а).`,C/2**n,`C = ${C}, P = ${C}/${2**n}.`);});
+add(9,'Комбинаторика',()=>{const n=ri(5,12);return Q(`Сколькими способами можно выбрать 2 дежурных из ${n} человек?`,n*(n-1)/2,`C = ${n}·${n-1}/2.`);});
+add(10,'Кредиты (дифференцированные платежи)',()=>{const n=pick([4,5,10]),r=pick([2,4,10]),m=ri(1,6)*n*100;return Q(`Кредит ${m} тыс. руб. на ${n} месяцев, долг растёт на ${r}% в месяц и уменьшается равными долями. Найдите сумму всех выплат (тыс. руб.).`,m+m*r*(n+1)/200,`Переплата = S·r·(n+1)/2 = ${N(m*r*(n+1)/200)}.`);});
+add(10,'Вклады (сложные проценты)',()=>{const p=pick([10,20]),s=ri(1,9)*1000;return Q(`Вклад ${s} рублей под ${p}% годовых. Сколько будет на счёте через 2 года?`,s*(100+p)**2/10000,`${s}·${N(1+p/100)}².`);});
+add(10,'Задачи с параметром',()=>{const k=ri(1,8);return Q(`При каком положительном a уравнение x² − ax + ${k*k} = 0 имеет ровно один корень?`,2*k,`D = a² − ${4*k*k} = 0, a = ${2*k}.`);});
+add(10,'Теория чисел: НОД и НОК',()=>{const g=ri(2,9),[a,b]=pick([[2,3],[3,4],[4,5],[5,7]]);return Q(`Найдите наименьшее общее кратное чисел ${g*a} и ${g*b}.`,g*a*b,`НОД = ${g}, НОК = ${g*a}·${g*b}/${g}.`);});
+add(10,'Теория чисел: остатки',()=>{const d=ri(5,12),r=ri(1,d-1),k=ri(2,5);return Q(`Число при делении на ${d} даёт остаток ${r}. Какой остаток при делении на ${d} даст это число, умноженное на ${k}?`,r*k%d,`${r}·${k} = ${r*k}, остаток ${r*k%d}.`);});
+const T3=[[3,4,5],[6,8,10],[5,12,13]],r=ri;
+const ALT=[
+()=>{const k=r(2,9);return Q(`Найдите ${25*k}·cos 2α, если sin α = 0,6.`,7*k,'cos 2α = 1 − 2sin²α = 0,28.');},
+()=>{const n=pick([2,3,4,6]);return Q(`Найдите наименьший положительный корень уравнения cos ${n}x = 0 (в градусах).`,90/n,`${n}x = 90°.`);},
+()=>{const a=r(2,9),b=r(2,9);return Q(`Вычислите: √${a*a*b} · √${b}.`,a*b,`√(${a*a}·${b*b}) = ${a*b}.`);},
+()=>{const x=r(1,5),b=pick([2,3]);return Q(`Решите уравнение ${b}<sup>x+1</sup> + ${b}<sup>x</sup> = ${b**x*(b+1)}.`,x,`${b}<sup>x</sup>·${b+1} = ${b**x*(b+1)}.`);},
+()=>{const b=pick([2,3,5]),k=r(2,4),m=r(2,7);return Q(`Вычислите: ${lg(b)}${b**k*m} − ${lg(b)}${m}.`,k,`${lg(b)}${b**k} = ${k}.`);},
+()=>{const [a,b,c]=pick(T3);return Q('По рисунку найдите неизвестный катет.',a,`√(${c}² − ${b}²) = ${a}.`,tri(a,b,'?',b,c));},
+()=>{const a=r(4,12),b=r(4,12);return Q(`Стороны треугольника ${a} и ${b}, угол между ними 30°. Найдите площадь.`,a*b/4,`S = ½·${a}·${b}·sin 30°.`);},
+()=>{const [a,b,c]=pick(T3),k=r(1,4);return Q(`Найдите длину вектора a(${a*k}; ${b*k}).`,c*k,`√(${a*k}² + ${b*k}²) = ${c*k}.`);},
+()=>{const n=r(2,6);return Q(`Игральную кость бросают один раз. Найдите вероятность, что выпадет не больше ${n===6?5:n}. Ответ округлите до сотых.`,Math.round((n===6?5:n)/6*100)/100,`${n===6?5:n}/6.`);},
+()=>{const a=r(2,6),b=r(2,6),c=r(2,6);return Q(`Рёбра прямоугольного параллелепипеда ${a}, ${b}, ${c}. Найдите площадь поверхности.`,2*(a*b+b*c+a*c),'S = 2(ab + bc + ac).');},
+()=>{const t=r(2,8),a=r(1,4);return Q(`Точка движется по закону s(t) = ${a}t² + 3t (м). Найдите скорость в момент t = ${t} с.`,2*a*t+3,`v = s′ = ${2*a}t + 3.`);},
+()=>{const a=r(1,5),x=r(1,4);return Q(`Найдите угловой коэффициент касательной к графику y = x² + ${a}x в точке x = ${x}.`,2*x+a,`y′ = 2x + ${a}.`);},
+()=>{const p=r(1,6);return Q(`Найдите точку максимума функции y = −x² + ${2*p}x.`,p,`y′ = −2x + ${2*p} = 0.`);},
+()=>{const b=r(2,8);return Q(`Вычислите интеграл от 0 до ${b} функции f(x) = 2x + 1.`,b*b+b,'Первообразная x² + x.');},
+()=>{const R=r(2,6),h=r(2,9);return Q(`Радиус цилиндра ${R}, высота ${h}. Найдите площадь боковой поверхности, делённую на π.`,2*R*h,'S = 2πRh.');},
+()=>{const R=3*r(1,4);return Q(`Радиус шара ${R}. Найдите объём, делённый на π.`,4*R**3/3,'V = 4πR³/3.');},
+()=>{const p=pick([20,25,50]),x=r(2,20)*100;return Q(`После подорожания на ${p}% товар стоит ${x*(100+p)/100} рублей. Найдите прежнюю цену.`,x,`Делим на ${N(1+p/100)}.`);},
+()=>{const a=r(1,6),b=r(2,9);return Q(`Найдите произведение корней уравнения x² − ${a+b}x + ${a*b} = 0.`,a*b,'По теореме Виета.');},
+()=>{const x=r(2,9),k=r(2,5);return Q(`Решите уравнение √(${k}x) = ${k*x}.`,k*x*x,`${k}x = ${k*k*x*x}.`);},
+()=>{const a=r(2,9);return Q(`Найдите наибольшее целое решение неравенства x² < ${a*a}.`,a-1,`−${a} < x < ${a}.`);},
+()=>{const x=r(1,9),y=r(1,9);return Q(`Система: 2x + y = ${2*x+y}, x + y = ${x+y}. Найдите x.`,x,'Вычтите второе уравнение из первого.');},
+()=>{const b=r(1,5),q=pick([2,3]),n=r(4,6);return Q(`В геометрической прогрессии b₁ = ${b}, q = ${q}. Найдите b<sub>${n}</sub>.`,b*q**(n-1),`b₁·q<sup>${n-1}</sup>.`);},
+()=>{const v=r(10,20),u=r(1,4),t=r(2,5);return Q(`Лодка за ${t} ч прошла по течению ${(v+u)*t} км. Скорость течения ${u} км/ч. Найдите скорость лодки в стоячей воде.`,v,`${(v+u)*t}/${t} − ${u}.`);},
+()=>{const a=r(4,9)*10,b=r(4,9)*10;return Q(`Машина ехала 1 час со скоростью ${a} км/ч и 1 час со скоростью ${b} км/ч. Найдите среднюю скорость.`,(a+b)/2,'Весь путь делим на всё время.');},
+()=>{const a=r(5,15),t=r(3,9);return Q(`Рабочий делает ${a} деталей в час. За сколько часов он сделает ${a*t} деталей?`,t,`${a*t}/${a}.`);},
+()=>{const m=r(2,8),p=pick([20,30,40]);return Q(`В ${m} кг раствора ${p}% соли. Добавили ${m} кг воды. Найдите новую концентрацию в процентах.`,p/2,'Соли столько же, масса вдвое больше.');},
+()=>{const R=r(2,9),I=r(2,9);return Q(`По закону Ома I = U/R. При каком напряжении U (В) сила тока равна ${I} А, если R = ${R} Ом?`,I*R,'U = IR.');},
+()=>{const k=pick([-2,-1,1,2]),b=r(-2,3);return Q('На рисунке график y = kx + b, клетка равна 1. При каком x значение функции равно 21?',(21-b)/k,`k = ${N(k)}, b = ${N(b)}.`,grid(x=>k*x+b,0,b));},
+()=>{const c=r(-4,1),a=pick([-1,1]);return Q('На рисунке график y = ax² + c, клетка равна 1. Найдите a + c.',a+c,`a = ${N(a)}, c = ${N(c)}.`,grid(x=>a*x*x+c,0,c));},
+()=>{const m=r(-2,2),c=r(-4,1);return Q('На рисунке график y = |x − a| + b. Найдите значение функции при x = 10.',10-m+c,`a = ${N(m)}, b = ${N(c)}.`,grid(x=>Math.abs(x-m)+c,m,c));},
+()=>{const k=r(2,9);return Q(`Найдите ${25*k}·cos 2α, если cos α = 0,8.`,7*k,'cos 2α = 2cos²α − 1 = 0,28.');},
+()=>{const n=r(1,5);return Q(`Сколько корней уравнения cos x = 1 лежит на отрезке [0; ${2*n}π]?`,n+1,'x = 2πk.');},
+()=>{const a=r(2,9),n=r(2,5);return Q(`Вычислите: ${a}<sup>${lg(a)}${n+3}</sup> + ${n}.`,2*n+3,'Основное логарифмическое тождество.');},
+()=>{const k=r(2,5);return Q(`Найдите наименьшее целое решение неравенства 2<sup>x</sup> > ${2**k}.`,k+1,`x > ${k}.`);},
+()=>{const p=r(1,4),c=r(-5,9);return Q(`Найдите наименьшее значение y = x² − ${2*p}x${sg(c)} на отрезке [0; ${p+2}].`,c-p*p,`Вершина x = ${p}.`);},
+()=>{const a=r(30,80);return Q(`Вписанный угол опирается на дугу в ${2*a}°. Найдите этот угол.`,a,'Половина дуги.');},
+()=>{const a=r(3,9),b=a+2*r(1,6);return Q(`Основания трапеции ${a} и ${b}. Найдите среднюю линию.`,(a+b)/2,'Полусумма оснований.');},
+()=>{const [a,b,c]=pick(T3);return Q(`Катеты треугольника ${a} и ${b}. Найдите радиус описанной окружности.`,c/2,'Половина гипотенузы.');},
+()=>{const k=r(2,5),p=r(5,20);return Q(`Периметр треугольника ${p}. Найдите периметр подобного ему с коэффициентом ${k}.`,p*k,'Периметры относятся как k.');},
+()=>{const S=r(3,20),h=3*r(1,5);return Q(`Площадь основания пирамиды ${S}, высота ${h}. Найдите объём.`,S*h/3,'V = ⅓Sh.');},
+()=>{const k=r(2,5),S=r(3,12);return Q(`Все рёбра тела с площадью поверхности ${S} увеличили в ${k} раза. Найдите новую площадь.`,S*k*k,'Площадь растёт в k² раз.');},
+()=>{const a=r(2,9);return Q(`Ребро куба ${a}. Найдите угол в градусах между диагоналями AB₁ и AD₁ соседних граней.`,60,'Треугольник AB₁D₁ равносторонний.');},
+()=>{const a=r(-5,5),b=a+2*r(1,6);return Q(`A(${N(a)}; 0; 2), B(${N(b)}; 4; 6). Найдите первую координату середины AB.`,(a+b)/2,'Полусумма координат.');},
+()=>{const d=r(1,9);return Q(`Найдите расстояние от начала координат до плоскости 2x + 3y + 6z − ${7*d} = 0.`,d,`${7*d}/7.`);},
+()=>{const p=r(2,9)/10,q=r(2,9)/10;return Q(`События A и B независимы, P(A) = ${N(p)}, P(B) = ${N(q)}. Найдите вероятность, что произойдут оба.`,p*q,'P(A)·P(B).');},
+()=>{const a=r(3,9),b=r(1,a-1);return Q(`В классе ${a+10} учеников, ${a} носят очки, из них ${b} — девочки. Выбрали ученика в очках. Найдите вероятность, что это мальчик. Ответ округлите до сотых.`,Math.round((a-b)/a*100)/100,`${a-b}/${a}.`);},
+()=>{const n=r(2,5);return Q(`Монету бросают. Число бросков: ${n}. Найдите вероятность, что орёл не выпадет ни разу.`,.5**n,`(½)<sup>${n}</sup>.`);},
+()=>{const n=r(3,6);return Q(`Сколькими способами можно расставить ${n} разных книг на полке?`,[6,24,120,720][n-3],`${n}!`);},
+()=>{const s=r(2,9)*100,p=pick([2,5,10]);return Q(`Кредит ${s} тыс. руб. под ${p}% в год. Через год выплатили ${s/2} тыс. Сколько тыс. руб. долга осталось?`,s*(100+p)/100-s/2,'Начислите проценты и вычтите платёж.');},
+()=>{const s=r(1,9)*1000,p=pick([5,10]);return Q(`Вклад ${s} рублей, простые проценты ${p}% в год. Сколько будет через 3 года?`,s*(100+3*p)/100,`Прибавка ${3*p}%.`);},
+()=>{const a=r(1,9);return Q(`При каком a уравнение x² + ${2*a}x + a = 0 (параметр a, свободный член) имеет корень x = 0?`,0,'Подставьте x = 0: a = 0.');},
+()=>{const g=r(2,9),[a,b]=pick([[2,3],[3,4],[4,5],[5,7]]);return Q(`Найдите наибольший общий делитель чисел ${g*a} и ${g*b}.`,g,'Разложите на множители.');},
+()=>{const n=r(3,30),d=pick([3,4,5,7]);return Q(`Сколько натуральных чисел от 1 до ${n*d+1} делятся на ${d}?`,n,`Целая часть от ${n*d+1}/${d}.`);}
+];
+ALT[50]=()=>{const k=r(1,9);return Q(`При каком a прямая y = a имеет с параболой y = x² + ${k} ровно одну общую точку?`,k,'Прямая проходит через вершину.');};
+list.forEach((t,i)=>t.push(ALT[i]));
+return list.map(([cls,name,...gens],id)=>({id,cls,name,gens}));
+})();
+
+const B={sel:new Set(),n:10,ts:[],k:0,items:null,done:false,msg:''};
+function builder(){
+  if(!B.items){
+    const SEC=['Алгебра и вычисления','Функции и графики','Тригонометрия','Показательные и логарифмы','Начала анализа','Планиметрия','Стереометрия','Векторы и координаты','Вероятность и статистика','Углублённые темы части 2'];
+    const group=c=>`<div class="sec"><h2>${c}. ${SEC[c-1]}</h2></div><div class="vtopics">${VG.filter(t=>t.cls===c).map(t=>`<label><input type="checkbox" data-t="${t.id}" ${B.sel.has(t.id)?'checked':''}> ${t.name}</label>`).join('')}</div>`;
+    app.innerHTML=`${tabs('builder')}<header><div class="tag">Темы 7–11 классов</div><h1>Составить вариант</h1><p class="lead">Отметьте темы и число задач. Числа каждый раз новые.</p></header>${[1,2,3,4,5,6,7,8,9,10].map(group).join('')}
+    <div class="ansrow"><button class="btn ghost" data-act="vball">Выбрать все</button><label>Задач: <select id="vbn">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${n===B.n?'selected':''}>${n}</option>`).join('')}</select></label><button class="btn" data-act="vbgo">Составить</button></div>${B.msg?`<div class="fb warn">${B.msg}</div>`:''}`;
+    return;
+  }
+  const ok=B.items.filter(c=>c.ok).length;
+  app.innerHTML=`${tabs('builder')}<div class="topbar"><button class="link" data-act="vbback">← К выбору тем</button></div>
+  <div class="ansrow"><button class="btn" data-act="vbpdf">Скачать вариант в PDF</button><button class="btn ghost" data-act="vbnew">Составить ещё один вариант</button>${B.done?'':'<button class="btn" data-act="vbcheck">Проверить ответы</button>'}</div>
+  ${B.done?`<div class="fb ok">Результат: ${ok} из ${B.items.length}</div>`:''}
+  ${B.items.map((c,i)=>`<article class="sheet"><div class="sheet-head"><span class="chip">${i+1}</span><span class="tname">${c.name}</span></div><p class="q">${c.q}</p>${figHtml(c)}
+  <input class="blank" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Ответ к задаче ${i+1}" value="${esc(c.val)}" ${B.done?'disabled':''}>
+  ${B.done?`<div class="fb ${c.ok?'ok':'bad'}">${c.ok?'Верно':(c.val.trim()?'Неверно':'Нет ответа')+'. Правильный ответ: '+N(c.a)}</div><div class="sol">${c.sol}</div>`:''}</article>`).join('')}
+  ${B.done?`<div class="fb ok">Результат: ${ok} из ${B.items.length}</div><button class="btn" data-act="vbnew">Составить ещё один вариант</button>`:'<button class="btn" data-act="vbcheck">Проверить ответы</button>'}`;
+}
+app.addEventListener('input',e=>{const i=e.target.dataset.i;if(S.view==='builder'&&i!==undefined)B.items[i].val=e.target.value;});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(d.t!==undefined)e.target.checked?B.sel.add(+d.t):B.sel.delete(+d.t);if(e.target.id==='vbn')B.n=+e.target.value;});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act^="vb"]');if(!b)return;const a=b.dataset.act;
+  if(a==='vball'){VG.forEach(t=>B.sel.add(t.id));}
+  else if(a==='vbback'){B.items=null;}
+  else if(a==='vbcheck'){B.items.forEach(c=>c.ok=same(parse(c.val),c.a));B.done=true;}
+  else if(a==='vbpdf'){window.print();return;}
+  else if(a==='vbgo'||a==='vbnew'){
+    if(a==='vbgo'){B.ts=VG.filter(t=>B.sel.has(t.id)).sort(()=>Math.random()-.5).slice(0,B.n);B.k=0;}else B.k++;
+    B.msg=B.ts.length?'':'Отметьте хотя бы одну тему.';
+    const L_=B.ts.length;
+    if(L_){B.done=false;B.items=Array.from({length:B.n},(_,i)=>{const t=B.ts[i%L_],c=t.gens[(B.k+Math.floor(i/L_))%t.gens.length]();return{...c,a:rnd(c.a),name:t.name,val:''};});}
+  }
+  builder();if(a!=='vball')window.scrollTo(0,0);
+});
 </script>
 
+<script id="bg-anim">
+(()=>{
+const box=document.getElementById('bg'),cv=box.querySelector('canvas'),g=cv.getContext('2d');
+const W=1920,H=1080,LOOP=8,FPS=30,TAU=Math.PI*2;
+
+/* фиксированный seed: раскладка одинакова при каждом запуске */
+let seed=20261226;
+const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const CH=['0','1','2','3','4','5','6','7','8','9','+','−','×','÷','=','π','√','∑','∞','%','≤','≥','x²','∫'];
+const N=32;
+const syms=Array.from({length:N},(_,i)=>({
+  c:i<CH.length?CH[i]:CH[rnd()*CH.length|0],
+  x:((i*13%N)+rnd())/N*W, size:28+rnd()*50, phase:rnd(), passes:rnd()<.65?1:2,
+  sway:8+rnd()*22, sm:1+(rnd()*2|0), sp:rnd()*TAU, rot:(rnd()-.5)*.35, a:.3+rnd()*.45
+}));
+
+/* кубик */
+const rot=(p,axis,a)=>{const q=p.slice(),i=(axis+1)%3,j=(axis+2)%3,c=Math.cos(a),s=Math.sin(a);q[i]=p[i]*c-p[j]*s;q[j]=p[i]*s+p[j]*c;return q;};
+const view=p=>rot(rot(rot(p,1,-.62),0,.48),2,-.07);
+const D=14,F=1850;
+const proj=p=>{const k=F/(D-p[2]);return[W/2+p[0]*k,H/2-p[1]*k];};
+/* ось (0=x, 1=y, 2=z) и сторона: перед, верх, право, зад, низ, лево */
+const MOVES=[[2,1],[1,1],[0,1],[2,-1],[1,-1],[0,-1]];
+
+function path(pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();}
+function drawBox(lo,hi,axis,ang){
+  const tr=p=>view(rot(p,axis,ang));
+  for(let n=0;n<3;n++)for(const side of[0,1]){
+    const u=(n+1)%3,v=(n+2)%3;
+    const at=(a,b)=>{const p=[0,0,0];p[n]=side?hi[n]:lo[n];p[u]=a;p[v]=b;return tr(p);};
+    const c=at((lo[u]+hi[u])/2,(lo[v]+hi[v])/2);
+    const nr=[0,0,0];nr[n]=side?1:-1;const m=tr(nr);
+    if(-m[0]*c[0]-m[1]*c[1]+m[2]*(D-c[2])<=0)continue; /* грань не видна */
+    for(let a=lo[u];a<hi[u]-.01;a++)for(let b=lo[v];b<hi[v]-.01;b++){
+      const q=(d)=>[at(a+d,b+d),at(a+1-d,b+d),at(a+1-d,b+1-d),at(a+d,b+1-d)].map(proj);
+      path(q(0));g.fillStyle='#000';g.fill();g.stroke();
+      path(q(.13));g.stroke();
+    }
+  }
+}
+function cube(t){
+  const step=LOOP/6,i=Math.floor(t/step)%6,[axis,s]=MOVES[i];
+  const k=Math.min(1,(t-i*step)/.95);
+  const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const lo=[-1.5,-1.5,-1.5],hi=[1.5,1.5,1.5],rl=lo.slice(),rh=hi.slice();
+  if(s>0){lo[axis]=.5;rh[axis]=.5;}else{hi[axis]=-.5;rl[axis]=-.5;}
+  const turn=()=>drawBox(lo,hi,axis,s*e*Math.PI/2),rest=()=>drawBox(rl,rh,axis,0);
+  const n=[0,0,0];n[axis]=s;const vn=view(n),p=view(n.map(x=>x*.5));
+  const layerNear=-vn[0]*p[0]-vn[1]*p[1]+vn[2]*(D-p[2])>0;
+  if(layerNear){rest();turn();}else{turn();rest();}
+}
+
+let scale=1,ox=0,oy=0,dpr=1;
+function draw(t){
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(scale*dpr,0,0,scale*dpr,ox*dpr,oy*dpr);
+  g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
+  g.strokeStyle='#fff';g.lineJoin='round';g.lineWidth=Math.max(2,1/scale);
+  g.textAlign='center';g.textBaseline='middle';
+  for(const o of syms){
+    const f=(o.phase+o.passes*t/LOOP)%1,y=-90+f*(H+180);
+    const fade=Math.max(0,Math.min(1,y/160,(H-y)/220));
+    if(!fade)continue;
+    const w=Math.sin(TAU*o.sm*t/LOOP+o.sp);
+    g.save();g.translate(o.x+w*o.sway,y);g.rotate(o.rot*w);
+    g.globalAlpha=o.a*fade;g.font=`200 ${o.size}px 'JetBrains Mono',Menlo,Consolas,monospace`;
+    g.strokeText(o.c,0,0);g.restore();
+  }
+  cube(t);
+  g.restore();
+}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let raf=0,last=null,time=0,frame=-1,onScreen=true;
+const render=()=>draw(still.matches?0:Math.floor(time*FPS)/FPS);
+function tick(now){
+  if(last!==null)time=(time+(now-last)/1000)%LOOP;
+  last=now;
+  const f=Math.floor(time*FPS);
+  if(f!==frame){frame=f;render();}
+  raf=requestAnimationFrame(tick);
+}
+function sync(){
+  cancelAnimationFrame(raf);raf=0;last=null;
+  if(onScreen&&!document.hidden&&!still.matches)raf=requestAnimationFrame(tick);
+  else render();
+}
+function resize(){
+  const w=box.clientWidth,h=box.clientHeight;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  scale=Math.min(w/W,h/H);ox=(w-W*scale)/2;oy=(h-H*scale)/2;
+  render();
+}
+const ro=new ResizeObserver(resize);ro.observe(box);
+const io=new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;sync();});io.observe(box);
+document.addEventListener('visibilitychange',sync);
+still.addEventListener('change',sync);
+resize();sync();
+/* вызвать, если фон нужно убрать со страницы */
+window.destroyBackground=()=>{cancelAnimationFrame(raf);ro.disconnect();io.disconnect();
+  document.removeEventListener('visibilitychange',sync);still.removeEventListener('change',sync);box.remove();};
+})();
+</script>
 </body></html>

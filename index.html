@@ -23,6 +23,18 @@ html,body{background:#fff;padding:0}
 .vsec summary span{flex:1}
 .vsec small{color:var(--muted);font-weight:400;white-space:nowrap}
 .vsec .vtopics{padding:0 10px 10px}
+.hbox{background:rgba(0,0,0,.82);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font-size:16px}
+.how summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.how summary::-webkit-details-marker{display:none}
+.how summary::before{content:"▸";color:var(--accent);font-size:20px;transition:transform .2s}
+.how[open] summary::before{transform:rotate(90deg)}
+.how .lead{color:var(--ink);font-size:17px;line-height:1.6;margin-top:10px}
+.summary.hbox{color:var(--ink)}
+.wrap>header,.wrap>.sec,.wrap>.summary,.wrap>.legend{background:rgba(0,0,0,.85);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.wrap>header .how{background:none;border:0;padding:0}
+.wrap>header .lead,.wrap>header .tag,.wrap>.sec span,.wrap>.summary,.wrap>.legend{color:var(--ink)}
+.wrap>.sec span,.wrap>.summary,.wrap>.legend{font-size:15px;line-height:1.55}
+@media print{.wrap>header{border:0}}
 </style></head><body>
 <style>
 /* Layout: grid-paper desk. Home is a field of 12 numbered tiles (one per exam task); a task opens as a single worksheet column with a figure, the answer written in a bordered blank like the exam form, and an explanation drawer. */
@@ -1288,9 +1300,9 @@ function home(){
   <header>
     <div class="tag">ЕГЭ · профильная математика</div>
     <h1>Все 19 заданий экзамена</h1>
-    <p class="lead">Задачи создаются заново при каждой попытке, числа меняются. В части 1 ответ вводится как в бланке и проверяется сразу. В части 2 вы решаете на бумаге, затем сверяетесь с ответом, полным решением и критериями и ставите себе баллы. К задачам есть рисунки, а кнопка «Объяснение» раскрывает теорию и план решения.</p>
+    <details class="hbox how"><summary>Как это работает</summary><p class="lead">Задачи создаются заново при каждой попытке, числа меняются. В части 1 ответ вводится как в бланке и проверяется сразу. В части 2 вы решаете на бумаге, затем сверяетесь с ответом, полным решением и критериями и ставите себе баллы. К задачам есть рисунки, а кнопка «Объяснение» раскрывает теорию и план решения.</p></details>
   </header>
-  <div class="summary"><span>Часть 1: решено <b>${d}</b>, верно <b>${o}</b>, точность <b>${acc}</b></span><span>Часть 2: оценено <b>${d2}</b>, набрано <b>${p}</b> из <b>${m}</b></span></div>
+  <div class="summary hbox"><span>Часть 1: решено <b>${d}</b>, верно <b>${o}</b>, точность <b>${acc}</b></span><span>Часть 2: оценено <b>${d2}</b>, набрано <b>${p}</b> из <b>${m}</b></span></div>
   <div class="ctas">
     <button class="cta" data-act="variant" data-kind="full"><strong>Полный вариант</strong><span>19 заданий, до 32 баллов</span></button>
     <button class="cta alt" data-act="variant" data-kind="p1"><strong>Вариант части 1</strong><span>12 заданий, ответы проверяются</span></button>
